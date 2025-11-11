@@ -1,0 +1,21 @@
+Row-Level Locking :-
+  
+  shared lock (s lock) :  if s lock is acquired in a row ,other transaction can acquire s lock on same 
+  row but cannot acquire x (exclusive) lock on it .As s lock is used prevent writing while reading.
+
+  exclusive lock(x lock) : if x lock is acquire in row ,no other transaction can acquire any lock( s or x ).As 
+  x lock is  write lock used to prevent write-write problem
+
+  both x-lock and s-lock acquired by a transaction is removed only when it completes 
+
+  insert :- donot need locking as new row become visible only when transaction commits
+  
+  update :- acquire a x-lock on rows which gets updated 
+  
+  delete :- acquire a x-lock on rows which gets deleted  
+  
+  read :- does not acquire any lock .so even when one transaction is updating one row or deleting (uncommitted)
+          other transaction performing a read only opertation can still get the old version
+
+
+

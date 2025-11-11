@@ -1,0 +1,75 @@
+
+Connections  :- 
+    -> every time new client connects with mysql server ,mysql assign exclusive thread (called as user thread)
+    to handle that Connections. user threads lifetime is equvalent to connections lifetime .each user thread 
+    has THD (thread handle descriptor) assign to it ,for parsing incoming query ,buffering data .etc 
+
+    -> amount data that can buffered in in-memory is limited ,if data size execeeds this limit data is 
+    swapped to disk.( join_buffer_size ,read_buffer_size ,sort_buffer_size ..etc)
+
+    ->Rule of thumb : on average single connection consume around ~10mb of space (could vary). this rough average of 
+    memory consumed when connection in idle state ,query execution( based on default value set to buffer varaibles )
+ 
+
+innodb_buffer_pool :
+    -> it is inter caching system in mysql server used to cache frequently accesed data blocks.
+    
+    -> innodb_buffer_pool_size : determines the maximum space consumed by buffer. having innodb_buffer_pool_size high 
+       will help reducing Disk reads at high concurrency ( preventing force cach eviction)
+
+    -> this cache common to all connections 
+
+Memory planing : 
+    ->  50-70% off ram space allocated to innodb_buffer_pool 
+    ->  10mb per connection .so 10mb * max_connections connection specific memory 
+    ->  around 20-50 mb for other globel datas (logs etc)
+
+        
+Max_connections :-
+    -> maximum number of connections a db server can have at time .if connection limit reached means db
+    server will not accept any-more new connections  
+
+    -> Rule of thumb : max connections = 4 x number of cpu cores
+
+Database over-loading :-
+      
+    ->when max_connections is set much higher than hardware potential ( >> 4*cpu cores and Ram space)
+        .TPS will fall behind it max value ( decrease in efficiency of database)
+        .latency will become very high 
+        .could even lead database server crash
+
+    ->This is because
+        .user-thread to cpu_cores ratio will become very high (many user threads competing for same a cpu core).
+        .user-threads waiting for Disk i/o bandwidth to be available.
+
+    ->Disk i/o and Network i/o bandwidth will not scale as cpi_cores and Ram space scales ,so after
+      certain points it is better to have multiple database server and split data across it instead of 
+      having single db server 
+      
+ 
+
+
+
+
+
+
+
+
+    ->when max_connections is set much larger that hardwares potential  ( >> 4*cpu_cores and available ram) space
+    efficiency of the Database server decreases ( decrease in TPS( transactions per second ) of the database server) and 
+    could even lead database crash or throttle.
+
+    ->from client perspective req/resp latency will become very high
+
+    ->this is because ,now many user threads are competing for cpu core and many user threads are waiting 
+    for data to arrive from disk to ram as ,Disk i/o bandwidth would reached its limit.
+      
+    
+    
+
+       
+
+
+    
+    
+
